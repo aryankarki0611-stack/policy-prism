@@ -1,92 +1,63 @@
-// === Mobile Navigation Toggle ===
+/* Policy Prism — page behaviour.
+   Plain JavaScript, no dependencies. Kept small on purpose. */
+
 (function () {
-  'use strict';
+  "use strict";
 
-  var navToggle = document.getElementById('navToggle');
-  var navLinks = document.getElementById('navLinks');
-
-  if (!navToggle || !navLinks) return;
-
-  function openMenu() {
-    navLinks.classList.add('active');
-    navToggle.setAttribute('aria-expanded', 'true');
-  }
+  /* ---------------------------------------------------------------------
+     Mobile menu
+     The nav links are hidden below 720px by CSS; this toggle opens them.
+     --------------------------------------------------------------------- */
+  var toggle = document.getElementById("nav-toggle");
+  var links = document.getElementById("nav-links");
 
   function closeMenu() {
-    navLinks.classList.remove('active');
-    navToggle.setAttribute('aria-expanded', 'false');
+    if (!links || !toggle) return;
+    links.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
   }
 
-  function toggleMenu() {
-    if (navLinks.classList.contains('active')) {
-      closeMenu();
-    } else {
-      openMenu();
-    }
-  }
+  if (toggle && links) {
+    toggle.addEventListener("click", function () {
+      var isOpen = links.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
 
-  navToggle.addEventListener('click', function (e) {
-    e.stopPropagation();
-    toggleMenu();
-  });
+    /* Tapping a link closes the menu so the target section is visible. */
+    links.addEventListener("click", function (event) {
+      if (event.target.tagName === "A") closeMenu();
+    });
 
-  // Close menu when a nav link is clicked
-  var links = navLinks.querySelectorAll('a');
-  for (var i = 0; i &lt; links.length; i++) {
-    links[i].addEventListener('click', function () {
-      closeMenu();
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    /* Coming back to a desktop width should not leave the menu state set. */
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 720) closeMenu();
     });
   }
 
-  // Close menu when clicking outside
-  document.addEventListener('click', function (e) {
-    if (!navLinks.contains(e.target) && !navToggle.contains(e.target)) {
-      closeMenu();
-    }
-  });
+  /* ---------------------------------------------------------------------
+     Newsletter form
+     Visual interaction only — there is no server and no signup backend.
+     The email field must be valid before the button responds.
+     --------------------------------------------------------------------- */
+  var form = document.getElementById("signup");
+  var email = document.getElementById("email");
 
-  // Close menu on Escape key
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.keyCode === 27) {
-      closeMenu();
-      navToggle.focus();
-    }
-  });
-})();
+  if (form && email) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
 
-// === Smooth Scrolling for Anchor Links ===
-(function () {
-  'use strict';
-
-  var anchors = document.querySelectorAll('a[href^="#"]');
-  for (var i = 0; i &lt; anchors.length; i++) {
-    anchors[i].addEventListener('click', function (e) {
-      var targetId = this.getAttribute('href');
-      if (targetId === '#') return;
-      var target = document.querySelector(targetId);
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        // Update URL without jumping
-        if (history.pushState) {
-          history.pushState(null, null, targetId);
-        }
+      /* Native validation bubble, same markup and message as a browser default. */
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
       }
+
+      var button = form.querySelector("button");
+      button.textContent = "Thanks, you're in";
     });
   }
-})();
-
-// === Newsletter Form ===
-(function () {
-  'use strict';
-
-  var form = document.getElementById('newsletterForm');
-  var message = document.getElementById('newsletterMessage');
-
-  if (!form || !message) return;
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    message.textContent = 'Newsletter signup is not connected to a mailing service yet.';
-  });
 })();
